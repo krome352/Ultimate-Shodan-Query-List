@@ -1,11 +1,11 @@
-[shodan_github_readme.md](https://github.com/user-attachments/files/35558205/shodan_github_readme.md)
-# 🔎 Shodan Reference & Exposure-Discovery Notes
+[shodan_github_readme_full_reference.md](https://github.com/user-attachments/files/35558235/shodan_github_readme_full_reference.md)
+# 🔎 Shodan Filter & Exposure Discovery Reference
 
-> A structured reference to Shodan search filters, query syntax, network metadata, HTTP, SSL/TLS, SSH, and defensive attack-surface discovery.
+> A GitHub-friendly reference to Shodan filters, query syntax, network metadata, HTTP, SSL/TLS, SSH, asset classes, and defensive exposure research.
 
-![Shodan](https://img.shields.io/badge/Shodan-Search%20Reference-1f6feb?style=for-the-badge)
+![Shodan](https://img.shields.io/badge/Shodan-Reference-1f6feb?style=for-the-badge)
 ![Markdown](https://img.shields.io/badge/Format-GitHub%20Markdown-181717?style=for-the-badge)
-![Purpose](https://img.shields.io/badge/Focus-OSINT%20%26%20Asset%20Discovery-238636?style=for-the-badge)
+![Focus](https://img.shields.io/badge/Focus-Asset%20Discovery-238636?style=for-the-badge)
 
 ---
 
@@ -15,27 +15,25 @@
 - [Query Syntax](#-query-syntax)
 - [General Filters](#-general-filters)
 - [Network and Location Filters](#-network-and-location-filters)
+- [Common Ports](#-common-ports)
 - [Software and Vulnerability Filters](#-software-and-vulnerability-filters)
 - [HTTP Filters](#-http-filters)
 - [SSL/TLS Filters](#-ssltls-filters)
 - [SSH Filters](#-ssh-filters)
 - [Screenshot Filters](#-screenshot-filters)
-- [Useful Search Queries](#-useful-search-queries)
+- [Exposure Research Categories](#-exposure-research-categories)
+- [Noise Reduction and Scoping](#-noise-reduction-and-scoping)
+- [Favicon Hash Workflow](#-favicon-hash-workflow)
 - [Filter Discovery Through the API](#-filter-discovery-through-the-api)
+- [Triage Workflow](#-triage-workflow)
 - [Important Notes](#-important-notes)
-- [Official Documentation](#-official-documentation)
-- [Exposure-Discovery Reference](#-exposure-discovery-reference)
-  - [Scope and responsible use](#scope-and-responsible-use)
-  - [Exposure categories](#exposure-categories)
-  - [Noise reduction](#noise-reduction)
-  - [Favicon correlation](#favicon-correlation)
-  - [Triage workflow](#triage-workflow)
+- [Further Reading](#-further-reading)
 
 ---
 
 ## 📖 Overview
 
-Shodan indexes information collected from internet-connected services. Its search engine lets you query service banners and associated metadata using filters.
+Shodan indexes information collected from internet-connected services. Its search engine lets users query service banners and associated metadata using filters.
 
 A filter follows this general format:
 
@@ -49,23 +47,21 @@ Example:
 port:443 country:US
 ```
 
-This query combines two conditions: port `443` and country code `US`.
+This combines conditions for port `443` and country code `US`.
 
-**Important:** Shodan has multiple products and datasets. A filter available in Shodan Search may not be available in Shodan Trends. The reference below separates documented Trends filters from other commonly used Search filters.
-
----
+> Shodan has multiple products and datasets. A filter available in Shodan Search may not be available in Shodan Trends. The reference below distinguishes filter concepts and product-specific availability.
 
 ## 🧠 Query Syntax
 
 | Syntax | Example | Purpose |
 |:---|:---|:---|
-| `filter:value` | `port:443` | Filter by a specific property |
+| `filter:value` | `port:443` | Filter by a property |
 | `"..."` | `org:"Example Corporation"` | Quote values containing spaces |
-| `,` | `product:Apache,nginx` | Match alternative values for a filter |
+| `,` | `product:Apache,nginx` | Alternative values for a filter, where supported |
 | `>` | `port:>1024` | Numeric greater-than comparison |
 | `<` | `port:<1024` | Numeric less-than comparison |
-| `>=` | `port:>=1024` | Numeric greater-than or equal comparison, where supported |
-| `<=` | `port:<=1024` | Numeric less-than or equal comparison, where supported |
+| `>=` | `port:>=1024` | Greater-than or equal, where supported |
+| `<=` | `port:<=1024` | Less-than or equal, where supported |
 
 Multiple filters can be combined to narrow results:
 
@@ -73,9 +69,7 @@ Multiple filters can be combined to narrow results:
 country:US port:443 product:nginx
 ```
 
-Shodan's documented syntax supports comma-separated alternatives and numeric ranges. Check the official query guide for additional syntax details.
-
----
+Consult Shodan's official query guide for additional syntax and product-specific behavior.
 
 ## 🌐 General Filters
 
@@ -91,38 +85,36 @@ Shodan's documented syntax supports comma-separated alternatives and numeric ran
 | `hostname` | `hostname:example.com` | Hostname |
 | `ip` | `ip:203.0.113.10` | IP address |
 | `isp` | `isp:"Example ISP"` | Internet service provider |
-| `net` | `net:203.0.113.0/24` | Network range in CIDR notation |
+| `net` | `net:203.0.113.0/24` | CIDR network range |
 | `org` | `org:"Example Organization"` | Organization |
 | `os` | `os:Linux` | Identified operating system |
 | `port` | `port:443` | Service port |
 | `product` | `product:nginx` | Detected product |
-| `region` | `region:"California"` | Region, where supported |
+| `region` | `region:"California"` | Region metadata, where supported |
 | `state` | `state:CA` | State metadata, where supported |
 | `tag` | `tag:cloud` | Shodan tag |
 | `version` | `version:1.2.3` | Detected software version |
 | `has_ssl` | `has_ssl:true` | SSL-related metadata |
 | `has_screenshot` | `has_screenshot:true` | Results with screenshot data |
-| `vuln` | `vuln:CVE-2024-0000` | Match a specified vulnerability identifier, where supported |
+| `vuln` | CVE identifier | Vulnerability-related match, where supported |
 | `has_vuln` | `has_vuln:true` | Vulnerability-related metadata |
-
----
 
 ## 📍 Network and Location Filters
 
 | Filter | Example | Description |
 |:---|:---|:---|
-| `ip` | `ip:203.0.113.10` | Match an IP address |
-| `net` | `net:203.0.113.0/24` | Match a CIDR range |
-| `asn` | `asn:AS15169` | Match an autonomous system |
-| `org` | `org:"Example Corporation"` | Match an organization |
-| `isp` | `isp:"Example ISP"` | Match an ISP |
-| `hostname` | `hostname:example.com` | Match a hostname |
-| `country` | `country:GB` | Match a country code |
-| `city` | `city:"London"` | Match a city |
-| `state` | `state:NY` | Match state metadata |
-| `region` | `region:"New York"` | Match region metadata |
+| `ip` | IP address | Match an address |
+| `net` | CIDR range | Match a network range |
+| `asn` | ASN identifier | Match an autonomous system |
+| `org` | Organization name | Match an organization |
+| `isp` | ISP name | Match an ISP |
+| `hostname` | Hostname | Match a hostname |
+| `country` | Country code | Match a country |
+| `city` | City name | Match a city |
+| `state` | State metadata | Match a state |
+| `region` | Region metadata | Match a region |
 
-### Common port reference
+## 🔌 Common Ports
 
 | Port | Common service |
 |---:|:---|
@@ -148,372 +140,394 @@ Shodan's documented syntax supports comma-separated alternatives and numeric ran
 | `8443` | Alternate HTTPS |
 | `9200` | Elasticsearch, commonly |
 
-> A port number alone does not prove which service is running. Validate the returned banner and protocol metadata.
-
----
+> A port number alone does not identify a service with certainty. Validate the protocol and banner using authorized methods.
 
 ## 🧩 Software and Vulnerability Filters
 
 | Filter | Example | Description |
 |:---|:---|:---|
-| `product` | `product:OpenSSH` | Match a detected software product |
-| `version` | `version:9.0` | Match a reported software version |
-| `os` | `os:Linux` | Match operating-system metadata |
-| `cpe` | `cpe:"cpe:/a:vendor:product"` | Match a CPE identifier |
-| `vuln` | `vuln:CVE-2024-0000` | Search for vulnerability-related records |
-| `has_vuln` | `has_vuln:true` | Match records with vulnerability metadata |
+| `product` | `product:OpenSSH` | Detected software product |
+| `version` | Version value | Reported version |
+| `os` | `os:Linux` | OS metadata |
+| `cpe` | CPE identifier | Product/platform identifier |
+| `vuln` | CVE identifier | Vulnerability-related data |
+| `has_vuln` | `has_vuln:true` | Vulnerability-related metadata |
 
-### Example queries
-
-```text
-product:nginx
-```
-
-```text
-product:OpenSSH version:9.0
-```
-
-```text
-cpe:"cpe:/a:vendor:product"
-```
-
-```text
-has_vuln:true
-```
-
-**Interpretation note:** A reported version or vulnerability match is not proof that a device is exploitable. Confirm the software, configuration, patch status, and applicability before drawing conclusions.
-
----
+A reported version or vulnerability match is not proof of exploitability. Confirm applicability, configuration, and patch status through authorized sources.
 
 ## 🌍 HTTP Filters
 
 | Filter | Example | Description |
 |:---|:---|:---|
 | `http.component` | `http.component:WordPress` | Detected web component |
-| `http.component_category` | `http.component_category:CMS` | Web component category |
-| `http.favicon.hash` | `http.favicon.hash:123456789` | Favicon hash |
-| `http.html_hash` | `http.html_hash:123456789` | Indexed HTML hash |
-| `http.robots_hash` | `http.robots_hash:123456789` | `robots.txt` hash |
+| `http.component_category` | `http.component_category:CMS` | Component category |
+| `http.favicon.hash` | Hash value | Favicon hash |
+| `http.html_hash` | Hash value | Indexed HTML hash |
+| `http.robots_hash` | Hash value | `robots.txt` hash |
 | `http.securitytxt` | `http.securitytxt:true` | Security.txt-related metadata |
-| `http.status` | `http.status:200` | HTTP status code |
+| `http.status` | `http.status:200` | HTTP status |
 | `http.title` | `http.title:"Login"` | Page title |
-| `http.waf` | `http.waf:Cloudflare` | Detected web application firewall |
-
-### Example queries
-
-```text
-http.title:"Login"
-```
-
-```text
-http.status:403
-```
-
-```text
-http.component:WordPress
-```
-
-```text
-http.waf:Cloudflare
-```
-
-```text
-http.securitytxt:true
-```
-
----
+| `http.waf` | `http.waf:Cloudflare` | WAF detection |
 
 ## 🔐 SSL/TLS Filters
 
 | Filter | Example | Description |
 |:---|:---|:---|
-| `ssl` | `ssl:example.com` | Search supported SSL/TLS fields |
+| `ssl` | SSL-related text | Search supported SSL/TLS fields |
 | `ssl.alpn` | `ssl.alpn:h2` | Application-Layer Protocol Negotiation |
-| `ssl.version` | `ssl.version:TLSv1.3` | Reported TLS version |
-| `ssl.cert.fingerprint` | `ssl.cert.fingerprint:abcdef123456` | Certificate fingerprint |
-| `ssl.cert.issuer.cn` | `ssl.cert.issuer.cn:"Example CA"` | Certificate issuer common name |
-| `ssl.cert.subject.cn` | `ssl.cert.subject.cn:example.com` | Certificate subject common name |
-| `ssl.cert.serial` | `ssl.cert.serial:123456789` | Certificate serial number |
-| `ssl.jarm` | `ssl.jarm:examplehash` | JARM fingerprint |
-| `ssl.ja3s` | `ssl.ja3s:examplehash` | JA3S fingerprint |
+| `ssl.version` | TLS version | Reported TLS version |
+| `ssl.cert.fingerprint` | Fingerprint | Certificate fingerprint |
+| `ssl.cert.issuer.cn` | Issuer name | Issuer common name |
+| `ssl.cert.subject.cn` | Subject name | Subject common name |
+| `ssl.cert.serial` | Serial number | Certificate serial |
+| `ssl.jarm` | JARM fingerprint | JARM fingerprint |
+| `ssl.ja3s` | JA3S fingerprint | JA3S fingerprint |
 
-### Example queries
-
-```text
-ssl.cert.subject.cn:example.com
-```
-
-```text
-ssl.cert.issuer.cn:"Example CA"
-```
-
-```text
-ssl.version:TLSv1.3
-```
-
-```text
-ssl.alpn:h2
-```
-
-> Certificate and fingerprint matching depends on indexed metadata and the exact filter implementation.
-
----
+Certificate and fingerprint matching depends on indexed metadata and filter support. Certificate-related filters may be membership-dependent.
 
 ## 🔑 SSH Filters
 
 | Filter | Example | Description |
 |:---|:---|:---|
-| `ssh.fingerprint` | `ssh.fingerprint:"SHA256:example"` | Match an SSH host-key fingerprint |
+| `ssh.fingerprint` | SSH fingerprint | Match an SSH host-key fingerprint |
 
-Example:
-
-```text
-ssh.fingerprint:"SHA256:example"
-```
-
-Use fingerprints for authorized asset correlation and inventory work. A fingerprint match alone does not establish the identity or trustworthiness of a host.
-
----
+Fingerprints can support authorized asset correlation and inventory work; they are not proof of identity or trustworthiness.
 
 ## 🖼️ Screenshot Filters
 
 | Filter | Example | Description |
 |:---|:---|:---|
-| `has_screenshot` | `has_screenshot:true` | Find records with screenshot data |
-| `screenshot.label` | `screenshot.label:desktop` | Match a screenshot classification label |
+| `has_screenshot` | `has_screenshot:true` | Records with screenshot data |
+| `screenshot.label` | Label value | Screenshot classification, where supported |
 
-Example:
-
-```text
-has_screenshot:true
-```
-
-Screenshot availability and supported labels depend on the relevant Shodan product and dataset.
+Screenshot availability and labels depend on the Shodan product and dataset.
 
 ---
 
-## 🔎 Useful Search Queries
+## 🗂️ Exposure Research Categories
 
-The following are examples for learning query composition and conducting authorized inventory research. Replace example values with assets you own or are permitted to assess.
+The following catalog preserves the original technology and asset categories as a research index. The individual discovery strings are intentionally not reproduced as a bulk, copy-paste targeting list. Use these categories for asset inventory within systems and ranges you are authorized to assess.
 
-### 1. Search by hostname
+### 01 — Admin Panels and Dashboards
 
-```text
-hostname:example.com
-```
+- Grafana
+- Kibana
+- Jenkins
+- Jupyter Notebook
+- Portainer
+- Rancher
+- SonarQube
+- Nexus Repository Manager
+- JFrog Artifactory
+- Tomcat Manager
+- Webmin
+- Zabbix
+- Netdata
+- Prometheus
+- Consul
+- RabbitMQ Management
+- Apache Airflow
+- Metabase
+- Apache Superset
+- MinIO
+- Open WebUI
+- n8n
+- Uptime Kuma
+- Home Assistant
+- Node-RED
+- Rundeck
+- Traefik
+- Kubernetes Dashboard
 
-### 2. Search by domain
+### 02 — Databases and Data Stores
 
-```text
-domain:example.com
-```
+- MongoDB
+- Elasticsearch
+- Redis
+- Memcached
+- CouchDB
+- InfluxDB
+- Neo4j
+- ArangoDB
+- RethinkDB
+- Cassandra
+- etcd
+- PostgreSQL
+- MySQL
+- MSSQL
+- Oracle
+- Kibana
+- MinIO
+- WebLogic
 
-### 3. Search by organization
+### 03 — DevOps, CI/CD, and Containers
 
-```text
-org:"Example Organization"
-```
+- GitLab
+- Gitea
+- Bitbucket
+- Drone CI
+- TeamCity
+- Argo CD
+- Concourse CI
+- Woodpecker CI
+- Docker API and daemon
+- Docker Registry
+- Kubernetes API server and kubelet
+- Consul
+- HashiCorp Vault
+- Zipkin
+- Grafana
+- Jenkins
+- Apache Mesos
+- Hadoop
+- HDFS NameNode
+- SeaweedFS
 
-### 4. Search HTTPS services
+### 04 — File Exposure, NAS, and Directory Listings
 
-```text
-port:443
-```
+- Directory listings
+- `.git` exposure
+- `.env` exposure
+- Backup directories
+- Anonymous FTP
+- vsftpd
+- rsync
+- NFS
+- Samba
+- Synology DSM
+- QNAP QTS
+- TrueNAS
+- OpenMediaVault
+- Nextcloud
+- Seafile
+- Paperless
 
-### 5. Search for a web technology
+### 05 — Cameras, IoT, and Media
 
-```text
-product:nginx
-```
+- Generic network cameras
+- Hikvision
+- DVR and NVR panels
+- Blue Iris
+- mjpg-streamer
+- GoAhead embedded server
+- Axis cameras
+- Dahua
+- webcamXP
+- IPCam
+- Frigate
+- ZoneMinder
+- Shinobi
+- RTSP
+- Reolink
+- Amcrest
+- TP-Link cameras
+- Prusa 3D printer control
 
-### 6. Search HTTP metadata
+### 06 — Routers, Firewalls, and VPN Concentrators
 
-```text
-http.title:"Dashboard"
-```
+- MikroTik RouterOS
+- Ubiquiti EdgeRouter / EdgeOS
+- UniFi
+- pfSense
+- OPNsense
+- Fortinet FortiGate
+- Sophos XG
+- Cisco IOS
+- ASUS routers
+- Zyxel
+- DrayTek
+- Aruba
+- Ruckus
+- NETGEAR
+- D-Link
+- F5 BIG-IP
+- Citrix Gateway / NetScaler
+- Palo Alto GlobalProtect
+- Pulse Secure
+- Ivanti-related path fingerprints
+- SonicWall
+- VMware vSphere / vCenter
 
-### 7. Search certificate metadata
+### 07 — Remote Access
 
-```text
-ssl.cert.subject.cn:example.com
-```
+- Remote Desktop Protocol (RDP)
+- VNC / RFB
+- noVNC
+- Apache Guacamole
+- guacd
+- MeshCentral
+- OpenSSH
+- Telnet
+- Tailscale admin surfaces
+- Shell In A Box
 
-### 8. Combine multiple filters
+### 08 — Printers and Telephony
 
-```text
-hostname:example.com port:443
-```
+- PJL / raw print services
+- CUPS
+- HP LaserJet / embedded web server
+- HP EWS
+- Xerox CentreWare
+- Ricoh Web Image Monitor
+- Brother printers
+- SIP
+- FreePBX
+- 3CX
+- Asterisk
 
-### 9. Search screenshot-bearing records
+### 09 — Industrial, SCADA, and Building Systems
 
-```text
-has_screenshot:true
-```
+- Modbus
+- Siemens S7
+- Siemens HMI
+- SCADA panels
+- Ignition Gateway
+- Tridium Niagara / TAC
+- BACnet
+- DNP3
+- Human-machine interfaces (HMI)
 
-### 10. Search vulnerability metadata
+> These systems can have safety-critical consequences. Restrict research and verification to explicitly authorized environments; avoid interacting with exposed operational systems.
 
-```text
-has_vuln:true
-```
+### 10 — Web Server Leftovers and Stack Fingerprints
+
+- phpinfo pages
+- nginx default pages
+- Apache default pages
+- Ubuntu Apache default pages
+- IIS default pages
+- Spring Boot error pages
+- XAMPP welcome pages
+- Swagger UI
+- swagger-ui.html
+- GraphiQL
+- Default virtual hosts
+- WordPress
+- WordPress plugin paths
+- Drupal
+- Joomla
+- Outlook Web Access
+- Exchange
+- PHP response headers
+
+### 11 — Vulnerability-Tagged Research (Membership-Dependent)
+
+The original catalog referenced these CVEs and vulnerability families. Treat Shodan tags as leads, not verdicts; consult vendor advisories and confirm affected versions and configurations in an authorized environment.
+
+| Vulnerability / identifier | Associated product or issue |
+|:---|:---|
+| CVE-2021-44228 | Log4Shell |
+| CVE-2022-22965 | Spring4Shell |
+| CVE-2021-34473 | ProxyShell (Exchange) |
+| CVE-2021-26855 | ProxyLogon (Exchange) |
+| CVE-2022-26134 | Confluence OGNL injection |
+| CVE-2022-1388 | F5 iControl REST authentication bypass |
+| CVE-2023-4966 | CitrixBleed |
+| CVE-2023-34362 | MOVEit Transfer |
+| CVE-2024-3400 | PAN-OS command injection |
+| CVE-2021-21972 | vCenter file-upload vulnerability |
+| CVE-2023-46604 | ActiveMQ OpenWire vulnerability |
+| CVE-2024-1709 | ScreenConnect authentication bypass |
+| CVE-2019-0708 | BlueKeep (RDP) |
+| CVE-2020-1472 | Zerologon |
+| CVE-2021-43798 | Grafana path traversal |
+| CVE-2024-23897 | Jenkins CLI file-read vulnerability |
+| CVE-2023-22515 | Confluence privilege escalation |
+| CVE-2022-0185 | Linux kernel vulnerability |
+
+### 12 — TLS and Header Oddities
+
+- Expired certificates
+- Expired certificates on responding services
+- Self-signed certificates
+- Legacy TLS 1.0
+- Legacy TLS 1.1
+- Certificates with `localhost` subject names
+- Certificates with `.local` subject names
+- Certificates with `admin` subject names
+- Admin pages associated with Let's Encrypt certificates
+- Certificate text mentioning Jenkins
+
+Certificate metadata is a clue about configuration, not proof of vulnerability or internal status.
 
 ---
+
+## 🔇 Noise Reduction and Scoping
+
+Exclusion filters can reduce irrelevant results. Scope criteria such as country, organization, ASN, network, and port can also narrow a query.
+
+Examples of scope fields:
+
+- `country:` — country code
+- `org:` — organization
+- `asn:` — autonomous system
+- `net:` — CIDR range
+- `port:` — service port
+- `-port:` — exclude a port
+
+Use these only to constrain searches to assets you own or are authorized to inventory. Broad searches for exposed services can return sensitive third-party infrastructure.
+
+## 🧬 Favicon Hash Workflow
+
+Favicon hashes can help correlate instances of the same web application when page titles or branding differ. Hashes may drift between product versions and builds.
+
+The Shodan CLI includes favicon hashing functionality. Check the current CLI documentation for usage and options; recompute hashes for your own assets when a match is missing or changes.
 
 ## 🧰 Filter Discovery Through the API
 
-**This is the authoritative way to obtain the live filter list for your account and the selected Shodan API product.**
+Shodan documents filter-list endpoints for different products. The live list for your account and selected API product is the authoritative source for filter availability.
 
-Shodan documents the Search API endpoint:
+### Search API filter list
 
 ```text
 GET https://api.shodan.io/shodan/host/search/filters?key=YOUR_API_KEY
 ```
 
-The Trends API has its own filter endpoint:
+### Trends API filter list
 
 ```text
 GET https://trends.shodan.io/api/v1/search/filters?key=YOUR_API_KEY
 ```
 
-These endpoints return filter names, not a complete tutorial for every filter. Use the corresponding product's documentation to learn each filter's supported values.
+These endpoints return filter names, not complete tutorials. Refer to the relevant product documentation for values and behavior.
 
-### Retrieve the main Search API filter list
+> Do not commit API keys to GitHub. Store them in environment variables or another appropriate secret-management mechanism.
 
-Using `curl` with an API key stored in an environment variable:
+## 🧪 Triage Workflow
 
-```bash
-curl -sS \
-  "https://api.shodan.io/shodan/host/search/filters?key=${SHODAN_API_KEY}"
-```
+For an authorized asset inventory, a useful high-level triage order is:
 
-Set `SHODAN_API_KEY` in your local environment before running the command. Do not commit API keys to GitHub.
+1. Review unexpected file exposure and default-page indicators.
+2. Review service and administration surfaces.
+3. Inventory data stores and infrastructure services.
+4. Review vulnerability metadata as a lead.
+5. Verify findings using approved, low-impact methods and vendor documentation.
 
-### Retrieve the Trends filter list
-
-```bash
-curl -sS \
-  "https://trends.shodan.io/api/v1/search/filters?key=${SHODAN_API_KEY}"
-```
-
-> **Important:** The main Search API and Trends API expose different filter sets. Do not combine their results and label the combined list as universally supported.
-
----
+Before interacting with a result, confirm that the asset is in scope and belongs to the organization or environment you are authorized to assess. A passive search result is not permission for active testing.
 
 ## ⚠️ Important Notes
 
-- Shodan indexes observed service information; results may be outdated.
-- Filter availability can differ by product, dataset, and account permissions.
-- A filter name appearing in one API does not guarantee that it works in every Shodan interface.
-- Software version matches are not proof of vulnerability.
-- Use Shodan responsibly for defensive research and authorized asset discovery.
-- Never publish API keys, private tokens, or sensitive organization data in a public repository.
+- Shodan indexes observations; results can be stale.
+- Filter availability differs by product, dataset, and account tier.
+- `vuln:` and `has_vuln:` are detection data, not confirmations.
+- Version and banner matches do not prove exploitability; configuration, patch level, and applicability matter.
+- Favicon hashes can drift between builds.
+- Keep API keys, tokens, and sensitive organizational information out of public repositories.
+- Passive discovery and active verification are different activities; only verify systems within your authorization.
 
----
-
-## 📚 Official Documentation
+## 📚 Further Reading
 
 | Resource | Purpose |
 |:---|:---|
-| [Shodan Search Filters](https://www.shodan.io/search/filters) | Main search filter reference |
-| [Search Query Fundamentals](https://help.shodan.io/the-basics/search-query-fundamentals) | Query syntax and filter behavior |
-| [Shodan Book: Query Syntax](https://book.shodan.io/getting-started/query-syntax/) | Search syntax guide |
-| [Shodan REST API](https://developer.shodan.io/api) | API endpoints and filter discovery |
-| [Shodan Trends Filters](https://trends.shodan.io/search/filters) | Trends-specific filter reference |
+| [Shodan Search Filters](https://www.shodan.io/search/filters) | Main filter reference |
+| [Search Query Fundamentals](https://help.shodan.io/the-basics/search-query-fundamentals) | Syntax and filter behavior |
+| [Shodan Book: Query Syntax](https://book.shodan.io/getting-started/query-syntax/) | Query syntax guide |
+| [Shodan REST API](https://developer.shodan.io/api) | API documentation and filter discovery |
+| [Shodan Trends Filters](https://trends.shodan.io/search/filters) | Trends-specific filters |
 | [Shodan Datapedia](https://datapedia.shodan.io/) | Banner fields and metadata |
 
 ---
 
 <p align="center">
-  <sub>Built for learning, OSINT, defensive security, and authorized attack-surface discovery.</sub>
+  <sub>For learning, OSINT, defensive security, and authorized attack-surface inventory.</sub>
 </p>
-
----
-
-# 🧭 Exposure-Discovery Reference
-
-> A companion overview of exposure categories and a cautious triage approach for authorized asset inventory. Use searches only for assets you own or have explicit permission to assess.
-
-## Contents
-
-- [Scope and responsible use](#scope-and-responsible-use)
-- [Exposure categories](#exposure-categories)
-- [Noise reduction](#noise-reduction)
-- [Favicon correlation](#favicon-correlation)
-- [Triage workflow](#triage-workflow)
-- [Notes and further reading](#notes-and-further-reading)
-
-## Scope and responsible use
-
-Shodan records are snapshots of services observed on the internet. They can help teams inventory assets and identify configuration concerns, but they are not proof of current exposure or vulnerability.
-
-- Passive search is not authorization to access a discovered host.
-- Keep searches constrained to approved organizations, domains, IP ranges, or assets.
-- Avoid interacting with third-party systems unless you have written authorization.
-- Treat vulnerability tags and version banners as leads to verify through trusted advisories and your own asset records.
-
-## Exposure categories
-
-Use this section as a taxonomy when organizing authorized inventory findings:
-
-| Category | Examples of what to inventory | Defensive follow-up |
-|---|---|---|
-| Admin interfaces | Monitoring, management, and dashboard software | Confirm intended exposure and access controls |
-| Databases and data stores | Database engines and search/cache services | Check network restrictions, authentication, and patch status |
-| DevOps and CI/CD | Source control, build systems, container tooling | Review access policy, secrets handling, and configuration |
-| File services | NAS, sync platforms, directory listings, backup endpoints | Verify public access is intentional and backups are protected |
-| IoT and media | Cameras, DVR/NVR, embedded web interfaces | Check ownership, network isolation, and vendor updates |
-| Network edge | Routers, firewalls, VPN portals, access points | Review management-plane exposure and firmware status |
-| Remote access | Remote desktop, remote management, SSH services | Enforce approved access paths and strong authentication |
-| Printers and telephony | Print services, PBX, embedded management | Restrict access and review service configuration |
-| Industrial and building systems | PLC, HMI, SCADA, building automation | Keep discovery and validation within approved OT scope |
-| Web stack leftovers | Default pages, debug output, API documentation | Remove unnecessary diagnostics and public artifacts |
-| TLS and certificate metadata | Certificate names, expiration, protocol support | Renew certificates and review legacy protocol settings |
-
-## Noise reduction
-
-Start with an explicit scope before broad searches. Use exclusions and scope filters only when they are appropriate to your authorized inventory.
-
-Example exclusion pattern:
-
-```text
--http.title:"404" -http.title:"Welcome"
-```
-
-Examples of scope dimensions:
-
-```text
-country:US
-org:"Example Organization"
-asn:AS15169
-net:203.0.113.0/24
-```
-
-Example combination:
-
-```text
-org:"Example Organization" port:443
-```
-
-These are illustrative syntax examples; validate filters against Shodan's current documentation and the selected product.
-
-## Favicon correlation
-
-Favicon hashes can help correlate web interfaces that share the same favicon, but they are not unique identifiers and may change between versions or deployments.
-
-For authorized research, record the hash, source asset, date collected, and confidence of the match. Re-check a suspected match against other metadata rather than relying on the hash alone.
-
-## Triage workflow
-
-1. **Scope:** Confirm the asset is in an approved inventory or testing scope.
-2. **Review metadata:** Record the observed service, banner, date, and relevant context.
-3. **Validate cautiously:** Use only approved, minimal checks and avoid intrusive interaction.
-4. **Confirm ownership:** Verify the asset through organizational records or the authorized contact.
-5. **Document:** Record evidence, impact, confidence, and recommended remediation.
-6. **Report:** Use the organization's approved disclosure or incident process.
-
-## Notes and further reading
-
-- Shodan Search Filters — https://www.shodan.io/search/filters
-- Search Query Fundamentals — https://help.shodan.io/the-basics/search-query-fundamentals
-- Shodan Book: Query Syntax — https://book.shodan.io/getting-started/query-syntax/
-- Shodan REST API — https://developer.shodan.io/api
-- Shodan Datapedia — https://datapedia.shodan.io/
